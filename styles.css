@@ -70,6 +70,7 @@ img { max-width: 100%; height: auto; display: block; }
 .logo-img { width: 40px; height: 40px; border-radius: 10px; }
 
 .main-nav ul {
+  margin-left: 8rem;
   display: flex;
   justify-content: center;
   gap: 1.5rem;

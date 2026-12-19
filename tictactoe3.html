@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>Крестики-нолики • Продление хода • Исчезновение</title>
+  <title>Tic-Tac-Toe • Move Extension • Disappearance</title>
   <link rel="icon" href="a2022.png" type="image/x-icon">
   <style>
     * {
@@ -119,7 +119,7 @@
       position: relative;
     }
 
-    /* Состояние тусклой клетки (скоро исчезнет) */
+    /* Dimmed cell state (about to disappear) */
     .cell.fading {
       opacity: 0.45;
       filter: blur(0.6px) grayscale(0.4);
@@ -240,33 +240,33 @@
 </head>
 <body>
 <div class="game-container">
-  <h1>✦ КРЕСТИКИ-НОЛИКИ ✦</h1>
+  <h1>✦ TIC-TAC-TOE ✦</h1>
   <div class="players-info">
-    <div class="player-tag"><span class="human-badge">🧑 X</span> Вы</div>
-    <div class="player-tag"><span class="ai-badge">🤖 O</span> Компьютер</div>
+    <div class="player-tag"><span class="human-badge">🧑 X</span> You</div>
+    <div class="player-tag"><span class="ai-badge">🤖 O</span> Computer</div>
   </div>
 
   <div class="board" id="board"></div>
 
-  <div class="turn-indicator" id="turnIndicator">Ваш ход (X)</div>
+  <div class="turn-indicator" id="turnIndicator">Your move (X)</div>
 
   <div class="history-hint" id="historyHint">
-    <span>🔄 исчезновение после 3-го хода</span>
-    <span class="legend">(тусклая клетка — можно продлить)</span>
+    <span>🔄 disappearance after the 3rd move</span>
+    <span class="legend">(dimmed cell — can be extended)</span>
   </div>
 
   <div class="action-row">
     <div class="message-area" id="statusMessage"></div>
-    <button id="resetButton">🔄 Новая игра</button>
+    <button id="resetButton">🔄 New Game</button>
   </div>
   <div style="color: #8f9fb0; font-size: 0.8rem; margin-top: 0.2rem; text-align: center;">
-    💡 Клик по тусклой клетке своего цвета тратит ход, но обновляет её
+    💡 Clicking a dimmed cell of your color spends a turn but refreshes it
   </div>
 </div>
 
 <script>
   (function() {
-    // ---------- ИГРОВЫЕ ДАННЫЕ ----------
+    // ---------- GAME DATA ----------
     const boardEl = document.getElementById('board');
     const turnIndicator = document.getElementById('turnIndicator');
     const statusMessage = document.getElementById('statusMessage');
@@ -274,18 +274,18 @@
     const resetButton = document.getElementById('resetButton');
 
     let board = Array(9).fill(null);
-    let humanMoves = [];      // ходы X (индексы)
-    let aiMoves = [];         // ходы O (индексы)
+    let humanMoves = [];      // X moves (indices)
+    let aiMoves = [];         // O moves (indices)
     let currentPlayer = 'X';
     let gameOver = false;
     let winner = null;
     let isAiThinking = false;
 
-    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+    // ---------- HELPER FUNCTIONS ----------
     function renderBoard() {
       boardEl.innerHTML = '';
       
-      // Определяем множество "тусклых" клеток (первые элементы в очередях при длине 3)
+      // Determine the set of "dimmed" cells (first elements in queues when length is 3)
       const fadingCells = new Set();
       if (humanMoves.length === 3) fadingCells.add(humanMoves[0]);
       if (aiMoves.length === 3) fadingCells.add(aiMoves[0]);
@@ -304,18 +304,18 @@
           cell.textContent = '';
         }
 
-        // Добавляем класс fading, если клетка должна быть тусклой
+        // Add fading class if the cell should be dimmed
         if (fadingCells.has(i) && board[i] !== null) {
           cell.classList.add('fading');
         }
 
-        // Определяем, доступна ли клетка для клика
+        // Determine if the cell is available for clicking
         const isFadingCurrentPlayer = (currentPlayer === 'X' && board[i] === 'X' && fadingCells.has(i)) ||
                                       (currentPlayer === 'O' && board[i] === 'O' && fadingCells.has(i));
         
         const canClick = !gameOver && !isAiThinking && 
                          (board[i] === null || isFadingCurrentPlayer) &&
-                         (currentPlayer === 'X' || currentPlayer === 'O'); // человек ходит только за X
+                         (currentPlayer === 'X' || currentPlayer === 'O'); // human only plays as X
         
         if (!canClick || (currentPlayer === 'O' && !isFadingCurrentPlayer)) {
           cell.classList.add('disabled');
@@ -328,24 +328,24 @@
 
     function updateUI() {
       if (gameOver) {
-        if (winner === 'X') turnIndicator.textContent = '🎉 Вы победили!';
-        else if (winner === 'O') turnIndicator.textContent = '💻 Компьютер победил';
-        else turnIndicator.textContent = '🤝 Ничья!';
+        if (winner === 'X') turnIndicator.textContent = '🎉 You win!';
+        else if (winner === 'O') turnIndicator.textContent = '💻 Computer wins';
+        else turnIndicator.textContent = '🤝 Draw!';
       } else {
-        turnIndicator.textContent = currentPlayer === 'X' ? 'Ваш ход (X)' : 'Ход компьютера (O)...';
+        turnIndicator.textContent = currentPlayer === 'X' ? 'Your move (X)' : 'Computer is thinking (O)...';
       }
       
       const fadingCount = (humanMoves.length === 3 ? 1 : 0) + (aiMoves.length === 3 ? 1 : 0);
-      historyHint.innerHTML = `🕒 Вы: ${humanMoves.length}/3 &nbsp;|&nbsp; Комп: ${aiMoves.length}/3 &nbsp; ${
-        fadingCount > 0 ? `⚠️ тусклых: ${fadingCount}` : ''
+      historyHint.innerHTML = `🕒 You: ${humanMoves.length}/3 &nbsp;|&nbsp; Comp: ${aiMoves.length}/3 &nbsp; ${
+        fadingCount > 0 ? `⚠️ dimmed: ${fadingCount}` : ''
       }`;
       
       if (gameOver) {
-        if (winner === 'X') statusMessage.textContent = '🏆 Вы выиграли!';
-        else if (winner === 'O') statusMessage.textContent = '🤖 Компьютер выиграл';
-        else statusMessage.textContent = '🤝 Ничья';
+        if (winner === 'X') statusMessage.textContent = '🏆 You won!';
+        else if (winner === 'O') statusMessage.textContent = '🤖 Computer won';
+        else statusMessage.textContent = '🤝 Draw';
       } else {
-        statusMessage.textContent = currentPlayer === 'X' ? 'Сделайте ход' : 'Компьютер думает...';
+        statusMessage.textContent = currentPlayer === 'X' ? 'Make a move' : 'Computer is thinking...';
       }
     }
 
@@ -367,7 +367,7 @@
       return boardState.every(cell => cell !== null);
     }
 
-    // Применяем правило удаления (если длина > 3)
+    // Apply the removal rule (if length > 3)
     function applyRemovalRule(player, movesArray, boardRef) {
       while (movesArray.length > 3) {
         const oldest = movesArray.shift();
@@ -396,7 +396,7 @@
       currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
     }
 
-    // Обработка клика человека
+    // Handle human click
     function handleCellClick(index) {
       if (gameOver || currentPlayer !== 'X' || isAiThinking) return;
       
@@ -404,24 +404,24 @@
       const isFadingClick = (board[index] === 'X' && index === fadingHumanIndex);
       const isEmpty = board[index] === null;
 
-      if (!isEmpty && !isFadingClick) return; // нельзя ходить на занятую не тусклую клетку
+      if (!isEmpty && !isFadingClick) return; // cannot play on an occupied non-dimmed cell
 
-      // Если клик по тусклой клетке — это продление: удаляем её из очереди и добавляем заново
+      // If clicking a dimmed cell — this is an extension: remove it from the queue and add it back
       if (isFadingClick) {
-        // Удаляем старый индекс из массива ходов
+        // Remove the old index from the moves array
         const posInMoves = humanMoves.indexOf(index);
         if (posInMoves !== -1) {
           humanMoves.splice(posInMoves, 1);
         }
-        // Добавляем его снова (в конец), клетка остаётся 'X'
+        // Add it again (to the end), the cell remains 'X'
         humanMoves.push(index);
-        // Не меняем board[index], она остаётся 'X'
-        // Правило удаления не сработает, т.к. длина осталась <=3
+        // Do not change board[index], it remains 'X'
+        // The removal rule won't trigger since length remains <=3
         renderBoard();
         updateUI();
         
-        // Проверяем победу после продления? Продление не меняет доску, победа не может возникнуть.
-        // Передаём ход компьютеру
+        // Check for victory after extension? Extension doesn't change the board, victory cannot occur.
+        // Pass the turn to the computer
         switchPlayer();
         renderBoard();
         updateUI();
@@ -429,7 +429,7 @@
         return;
       }
 
-      // Обычный ход на пустую клетку
+      // Normal move to an empty cell
       board[index] = 'X';
       humanMoves.push(index);
       applyRemovalRule('X', humanMoves, board);
@@ -462,7 +462,7 @@
       }, 250);
     }
 
-    // ---------- УМНЫЙ ИИ С ПОДДЕРЖКОЙ ПРОДЛЕНИЯ ----------
+    // ---------- SMART AI WITH EXTENSION SUPPORT ----------
     function cloneState() {
       return {
         board: [...board],
@@ -506,11 +506,11 @@
         if (state.board[i] === null) emptyCells.push(i);
       }
 
-      // Добавляем возможность продления тусклой клетки (если есть)
+      // Add the possibility of extending a dimmed cell (if any)
       if (isMaximizing && state.aiMoves.length === 3) {
         const fadingIdx = state.aiMoves[0];
         if (state.board[fadingIdx] === 'O') {
-          emptyCells.push(fadingIdx); // рассматриваем продление как ход
+          emptyCells.push(fadingIdx); // consider extension as a move
         }
       } else if (!isMaximizing && state.humanMoves.length === 3) {
         const fadingIdx = state.humanMoves[0];
@@ -529,7 +529,7 @@
           };
           
           if (newState.board[move] === 'O' && move === newState.aiMoves[0]) {
-            // Это продление тусклой клетки O
+            // This is an extension of a dimmed O cell
             const idx = newState.aiMoves.indexOf(move);
             if (idx !== -1) newState.aiMoves.splice(idx, 1);
             newState.aiMoves.push(move);
@@ -585,7 +585,7 @@
         if (state.board[i] === null) emptyCells.push(i);
       }
       
-      // Добавляем возможность продления тусклой клетки ИИ
+      // Add the possibility of extending a dimmed AI cell
       if (state.aiMoves.length === 3) {
         const fadingIdx = state.aiMoves[0];
         if (state.board[fadingIdx] === 'O') {
@@ -635,14 +635,14 @@
       const moveIndex = getBestAiMove();
       if (moveIndex === null) return;
       
-      // Проверка: продление или обычный ход
+      // Check: extension or normal move
       const isFadingAi = (aiMoves.length === 3 && aiMoves[0] === moveIndex && board[moveIndex] === 'O');
       
       if (isFadingAi) {
         const idx = aiMoves.indexOf(moveIndex);
         if (idx !== -1) aiMoves.splice(idx, 1);
         aiMoves.push(moveIndex);
-        // доска не меняется
+        // board does not change
       } else {
         if (board[moveIndex] !== null) {
           const fallback = board.findIndex((v, i) => v === null);

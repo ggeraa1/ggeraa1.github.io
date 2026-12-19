@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Видеопокер</title>
+    <title>Video Poker</title>
 	<link rel="icon" href="a2022.png" type="image/x-icon">
     <style>
         * {
@@ -264,7 +264,7 @@
             }
         }
         
-        /* Масти карт */
+        /* Card suits */
         .heart, .diamond {
             color: #e53935;
         }
@@ -276,52 +276,52 @@
 </head>
 <body>
     <div class="container">
-        <h1>ВИДЕОПОКЕР</h1>
-        <div class="subtitle">Пять карт — одна удача!</div>
+        <h1>VIDEO POKER</h1>
+        <div class="subtitle">Five cards — one lucky hand!</div>
         
         <div class="game-info">
             <div class="info-box">
-                <div class="info-title">БАЛАНС</div>
+                <div class="info-title">BALANCE</div>
                 <div id="balance" class="info-value">1000</div>
             </div>
             <div class="info-box">
-                <div class="info-title">СТАВКА</div>
+                <div class="info-title">BET</div>
                 <div id="bet" class="info-value">10</div>
             </div>
             <div class="info-box">
-                <div class="info-title">ВЫИГРЫШ</div>
+                <div class="info-title">WIN</div>
                 <div id="win" class="info-value">0</div>
             </div>
         </div>
         
         <div class="cards-container" id="cards-container">
-            <!-- Карты будут добавлены через JavaScript -->
+            <!-- Cards will be added via JavaScript -->
         </div>
         
         <div class="controls">
-            <button id="deal-btn" onclick="deal()">РАЗДАТЬ</button>
-            <button id="draw-btn" onclick="draw()" disabled>ЗАМЕНИТЬ КАРТЫ</button>
+            <button id="deal-btn" onclick="deal()">DEAL</button>
+            <button id="draw-btn" onclick="draw()" disabled>DRAW CARDS</button>
         </div>
         
         <div class="results">
             <div id="result-text"></div>
             <div class="combinations" id="combinations">
-                <!-- Комбинации будут добавлены через JavaScript -->
+                <!-- Combinations will be added via JavaScript -->
             </div>
         </div>
         
         <div class="instructions">
-            <h3>Правила игры:</h3>
-            <p>1. Нажмите "РАЗДАТЬ", чтобы получить 5 карт.</p>
-            <p>2. Выберите карты, которые хотите оставить, нажав кнопку "УДЕРЖАТЬ" под ними.</p>
-            <p>3. Нажмите "ЗАМЕНИТЬ КАРТЫ", чтобы заменить неудержанные карты.</p>
-            <p>4. Выигрыш зависит от комбинации карт и вашей ставки.</p>
-            <p>5. Для следующей игры снова нажмите "РАЗДАТЬ".</p>
+            <h3>Rules of the game:</h3>
+            <p>1. Press "DEAL" to receive 5 cards.</p>
+            <p>2. Select the cards you want to keep by pressing the "HOLD" button under them.</p>
+            <p>3. Press "DRAW CARDS" to replace the cards you did not hold.</p>
+            <p>4. Your winnings depend on the card combination and your bet.</p>
+            <p>5. To play the next game, press "DEAL" again.</p>
         </div>
     </div>
 
     <script>
-        // Игровые переменные
+        // Game variables
         let balance = 1000;
         let currentBet = 10;
         let currentWin = 0;
@@ -330,7 +330,7 @@
         let heldCards = [];
         let gamePhase = 'bet'; // bet, deal, draw
         
-        // Масти и достоинства карт
+        // Card suits and ranks
         const suits = ['heart', 'diamond', 'club', 'spade'];
         const suitSymbols = {
             'heart': '♥',
@@ -340,26 +340,26 @@
         };
         const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
         
-        // Выплаты за комбинации
+        // Payouts for combinations
         const payouts = [
-            { name: 'Роял-флеш', payout: 250, description: 'Туз, король, дама, валет, десять одной масти' },
-            { name: 'Стрит-флеш', payout: 50, description: 'Пять карт одной масти по порядку' },
-            { name: 'Каре', payout: 25, description: 'Четыре карты одного достоинства' },
-            { name: 'Фулл-хаус', payout: 9, description: 'Три карты одного достоинства и две другого' },
-            { name: 'Флеш', payout: 6, description: 'Пять карт одной масти' },
-            { name: 'Стрит', payout: 4, description: 'Пять карт по порядку' },
-            { name: 'Тройка', payout: 3, description: 'Три карты одного достоинства' },
-            { name: 'Две пары', payout: 2, description: 'Две пары карт одного достоинства' },
-            { name: 'Пара валетов или выше', payout: 1, description: 'Два валета, дамы, короля или туза' }
+            { name: 'Royal Flush', payout: 250, description: 'Ace, king, queen, jack, ten of the same suit' },
+            { name: 'Straight Flush', payout: 50, description: 'Five cards of the same suit in sequence' },
+            { name: 'Four of a Kind', payout: 25, description: 'Four cards of the same rank' },
+            { name: 'Full House', payout: 9, description: 'Three cards of one rank and two of another' },
+            { name: 'Flush', payout: 6, description: 'Five cards of the same suit' },
+            { name: 'Straight', payout: 4, description: 'Five cards in sequence' },
+            { name: 'Three of a Kind', payout: 3, description: 'Three cards of the same rank' },
+            { name: 'Two Pair', payout: 2, description: 'Two pairs of cards of the same rank' },
+            { name: 'Jacks or Better', payout: 1, description: 'Two jacks, queens, kings, or aces' }
         ];
         
-        // Инициализация игры
+        // Initialize the game
         function initGame() {
             updateDisplay();
             createPayoutTable();
         }
         
-        // Создание таблицы выплат
+        // Create the payout table
         function createPayoutTable() {
             const container = document.getElementById('combinations');
             container.innerHTML = '';
@@ -369,24 +369,24 @@
                 div.className = 'combination';
                 div.innerHTML = `
                     <div class="combination-name">${payout.name}</div>
-                    <div class="combination-payout">${payout.payout} к 1</div>
+                    <div class="combination-payout">${payout.payout} to 1</div>
                 `;
                 container.appendChild(div);
             });
         }
         
-        // Обновление отображения
+        // Update the display
         function updateDisplay() {
             document.getElementById('balance').textContent = balance;
             document.getElementById('bet').textContent = currentBet;
             document.getElementById('win').textContent = currentWin;
             
-            // Обновление состояния кнопок
+            // Update button states
             document.getElementById('deal-btn').disabled = gamePhase === 'deal' || balance < currentBet;
             document.getElementById('draw-btn').disabled = gamePhase !== 'deal';
         }
         
-        // Создание колоды
+        // Create the deck
         function createDeck() {
             deck = [];
             for (let suit of suits) {
@@ -397,7 +397,7 @@
             shuffleDeck();
         }
         
-        // Перетасовка колоды
+        // Shuffle the deck
         function shuffleDeck() {
             for (let i = deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -405,43 +405,43 @@
             }
         }
         
-        // Раздача карт
+        // Deal cards
         function deal() {
-            // Проверяем, достаточно ли средств
+            // Check if there are enough funds
             if (balance < currentBet) {
-                setResultText('Недостаточно средств!');
+                setResultText('Insufficient funds!');
                 return;
             }
             
-            // Снимаем ставку с баланса
+            // Deduct the bet from the balance
             balance -= currentBet;
             currentWin = 0;
             heldCards = [];
             
-            // Создаем новую колоду и раздаем карты
+            // Create a new deck and deal the cards
             createDeck();
             hand = deck.slice(0, 5);
             
-            // Переходим в фазу замены карт
+            // Move to the draw phase
             gamePhase = 'deal';
             
-            // Отображаем карты
+            // Display the cards
             displayCards();
             
-            // Обновляем отображение
+            // Update the display
             updateDisplay();
-            setResultText('Выберите карты для удержания');
+            setResultText('Select cards to hold');
         }
         
-        // Замена карт
+        // Draw cards
         function draw() {
             if (gamePhase !== 'deal') return;
             
-            // Заменяем карты, которые не удержаны
+            // Replace cards that are not held
             let cardsToReplace = 5 - heldCards.length;
             
             if (cardsToReplace > 0) {
-                // Убираем неудержанные карты из руки
+                // Remove non-held cards from the hand
                 for (let i = 0; i < 5; i++) {
                     if (!heldCards.includes(i)) {
                         hand[i] = deck.pop();
@@ -449,18 +449,18 @@
                 }
             }
             
-            // Отображаем обновленную руку
+            // Display the updated hand
             displayCards();
             
-            // Определяем комбинацию и выплату
+            // Determine the combination and payout
             evaluateHand();
             
-            // Переходим в фазу ставок
+            // Move to the betting phase
             gamePhase = 'bet';
             updateDisplay();
         }
         
-        // Отображение карт
+        // Display the cards
         function displayCards() {
             const container = document.getElementById('cards-container');
             container.innerHTML = '';
@@ -477,7 +477,7 @@
                     <div class="card-center">${suitSymbols[card.suit]}</div>
                     <div class="card-bottom">${card.rank}<br>${suitSymbols[card.suit]}</div>
                     <button class="hold-btn" onclick="toggleHold(${index})" ${gamePhase !== 'deal' ? 'disabled' : ''}>
-                        ${heldCards.includes(index) ? 'УДЕРЖАНО' : 'УДЕРЖАТЬ'}
+                        ${heldCards.includes(index) ? 'HELD' : 'HOLD'}
                     </button>
                 `;
                 
@@ -485,7 +485,7 @@
             });
         }
         
-        // Удержание/отпускание карты
+        // Hold/unhold a card
         function toggleHold(index) {
             if (gamePhase !== 'deal') return;
             
@@ -498,14 +498,14 @@
             displayCards();
         }
         
-        // Оценка комбинации и определение выигрыша
+        // Evaluate the hand and determine winnings
         function evaluateHand() {
-            // Сортируем карты для удобства оценки
+            // Sort the cards for easier evaluation
             const sortedHand = [...hand].sort((a, b) => {
                 return ranks.indexOf(a.rank) - ranks.indexOf(b.rank);
             });
             
-            // Проверяем комбинации от самой сильной к самой слабой
+            // Check combinations from strongest to weakest
             if (isRoyalFlush(sortedHand)) {
                 awardWin(payouts[0]);
             } else if (isStraightFlush(sortedHand)) {
@@ -525,21 +525,21 @@
             } else if (isJacksOrBetter(sortedHand)) {
                 awardWin(payouts[8]);
             } else {
-                setResultText('Нет выигрышной комбинации');
+                setResultText('No winning combination');
             }
         }
         
-        // Выплата выигрыша
+        // Award winnings
         function awardWin(payout) {
             const winAmount = currentBet * payout.payout;
             currentWin = winAmount;
             balance += winAmount;
             
-            setResultText(`${payout.name}! Вы выиграли ${winAmount}`);
+            setResultText(`${payout.name}! You won ${winAmount}`);
             highlightCombination(payout.name);
         }
         
-        // Подсветка выигравшей комбинации
+        // Highlight the winning combination
         function highlightCombination(combinationName) {
             const allCombinations = document.querySelectorAll('.combination');
             allCombinations.forEach(comb => {
@@ -552,14 +552,14 @@
             });
         }
         
-        // Установка текста результата
+        // Set the result text
         function setResultText(text) {
             document.getElementById('result-text').textContent = text;
         }
         
-        // Проверка на Роял-флеш
+        // Check for Royal Flush
         function isRoyalFlush(hand) {
-            // Все карты одной масти и от 10 до туза
+            // All cards of the same suit and from 10 to ace
             const royalRanks = ['10', 'J', 'Q', 'K', 'A'];
             const suit = hand[0].suit;
             
@@ -567,12 +567,12 @@
                    hand.every(card => royalRanks.includes(card.rank));
         }
         
-        // Проверка на Стрит-флеш
+        // Check for Straight Flush
         function isStraightFlush(hand) {
             return isFlush(hand) && isStraight(hand);
         }
         
-        // Проверка на Каре
+        // Check for Four of a Kind
         function isFourOfAKind(hand) {
             const rankCount = {};
             hand.forEach(card => {
@@ -582,7 +582,7 @@
             return Object.values(rankCount).includes(4);
         }
         
-        // Проверка на Фулл-хаус
+        // Check for Full House
         function isFullHouse(hand) {
             const rankCount = {};
             hand.forEach(card => {
@@ -593,21 +593,21 @@
             return values.includes(3) && values.includes(2);
         }
         
-        // Проверка на Флеш
+        // Check for Flush
         function isFlush(hand) {
             const suit = hand[0].suit;
             return hand.every(card => card.suit === suit);
         }
         
-        // Проверка на Стрит
+        // Check for Straight
         function isStraight(hand) {
-            // Получаем индексы рангов
+            // Get the rank indices
             const rankIndices = hand.map(card => ranks.indexOf(card.rank)).sort((a, b) => a - b);
             
-            // Проверяем, являются ли индексы последовательными
+            // Check if the indices are sequential
             for (let i = 1; i < rankIndices.length; i++) {
                 if (rankIndices[i] !== rankIndices[i-1] + 1) {
-                    // Особый случай: туз как 1 (для A,2,3,4,5)
+                    // Special case: ace as 1 (for A,2,3,4,5)
                     if (rankIndices.includes(12) && rankIndices[0] === 0 && rankIndices[1] === 1 && 
                         rankIndices[2] === 2 && rankIndices[3] === 3 && rankIndices[4] === 12) {
                         return true;
@@ -618,7 +618,7 @@
             return true;
         }
         
-        // Проверка на Тройку
+        // Check for Three of a Kind
         function isThreeOfAKind(hand) {
             const rankCount = {};
             hand.forEach(card => {
@@ -628,7 +628,7 @@
             return Object.values(rankCount).includes(3) && !Object.values(rankCount).includes(2);
         }
         
-        // Проверка на Две пары
+        // Check for Two Pair
         function isTwoPairs(hand) {
             const rankCount = {};
             hand.forEach(card => {
@@ -639,14 +639,14 @@
             return pairs.length === 2;
         }
         
-        // Проверка на Пару валетов или выше
+        // Check for Jacks or Better
         function isJacksOrBetter(hand) {
             const rankCount = {};
             hand.forEach(card => {
                 rankCount[card.rank] = (rankCount[card.rank] || 0) + 1;
             });
             
-            // Ищем пару валетов, дам, королей или тузов
+            // Look for a pair of jacks, queens, kings, or aces
             const highRanks = ['J', 'Q', 'K', 'A'];
             for (let rank in rankCount) {
                 if (rankCount[rank] === 2 && highRanks.includes(rank)) {
@@ -657,7 +657,7 @@
             return false;
         }
         
-        // Инициализация при загрузке страницы
+        // Initialize on page load
         window.onload = initGame;
     </script>
 </body>

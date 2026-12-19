@@ -3,51 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="a202">
-    <title>a202</title>
+    <meta name="description" content="a202 — choose your game">
+    <title>a202 — Choose your game</title>
     <link rel="icon" href="a2022.png" type="image/x-icon">
-    <!-- Link viitab kompileeritud väljundfailile -->
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <header class="site-header">
-        <div class="logo-container">
+        <a href="#" class="logo-link">
             <img src="a2022.png" alt="a202 logo" class="logo-img" width="40" height="40">
-            <h1></h1>
-        </div>
-        <nav class="main-nav" aria-label="Põhinavigatsioon">
+            <span>a202</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
             <ul>
-                <li><a href="#intro">Intro</a></li>
-                <li><a href="#tips">Choose</a></li>
+                <li><a href="#intro" data-i18n="nav.intro">Intro</a></li>
+                <li><a href="#games" data-i18n="nav.choose">Choose</a></li>
             </ul>
         </nav>
+
+        <div class="controls">
+            <div class="lang-switch" role="group" aria-label="Language">
+                <button type="button" data-lang="en" class="active">EN</button>
+                <button type="button" data-lang="et">ET</button>
+                <button type="button" data-lang="ru">RU</button>
+            </div>
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">🌙</button>
+        </div>
     </header>
 
     <main>
         <section id="intro" class="section intro-section">
             <div class="container">
-                <h2>Hi there</h2>
+                <h2 data-i18n="intro.title">Hi there</h2>
+                <p class="intro-text" data-i18n="intro.text">Pick a game and have fun.</p>
+                <a href="#games" class="btn" data-i18n="intro.btn">Choose game</a>
             </div>
         </section>
 
-        <section id="tips" class="section tips-section">
+        <section id="games" class="section tips-section">
             <div class="container">
-                <h2>Choose game</h2>
+                <h2 data-i18n="games.title">Choose game</h2>
                 <ul class="tips-grid">
-					<li><a href="videopoker.html">Poker</a></li>
-					<li><a href="21.html">21</a></li>
-					<li><a href="tictactoe3.html">TicTacToe</a></li>
+                    <li><a href="videopoker.html">
+                        <span class="icon">♠</span>
+                        <strong data-i18n="games.poker.title">Poker</strong>
+                        <span data-i18n="games.poker.desc">Video poker — test your luck</span>
+                    </a></li>
+                    <li><a href="21.html">
+                        <span class="icon">🂡</span>
+                        <strong data-i18n="games.21.title">21</strong>
+                        <span data-i18n="games.21.desc">Blackjack — get closer to 21</span>
+                    </a></li>
+                    <li><a href="tictactoe3.html">
+                        <span class="icon">✕</span>
+                        <strong data-i18n="games.ttt.title">TicTacToe</strong>
+                        <span data-i18n="games.ttt.desc">Classic 3×3 — X vs O</span>
+                    </a></li>
                 </ul>
             </div>
         </section>
-
     </main>
 
     <footer class="site-footer">
-        <p>© <span id="current-year">2026</span> a202 | All rights reserved</p>
+        <p>© <span id="current-year">2026</span> a202 | <span data-i18n="footer.rights">All rights reserved</span></p>
     </footer>
+
     <script>
-        document.getElementById('current-year').textContent = new Date().getFullYear()
+        // Year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // ---------- Theme ----------
+        const root = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        let theme = savedTheme || (prefersDark ? 'dark' : 'light');
+
+        function applyTheme(t) {
+            root.setAttribute('data-theme', t);
+            themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+            themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        }
+        applyTheme(theme);
+
+        themeBtn.addEventListener('click', () => {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', theme);
+            applyTheme(theme);
+        });
+
+        // ---------- Language ----------
+        const translations = {
+            en: {
+                'nav.intro': 'Intro',
+                'nav.choose': 'Choose',
+                'intro.title': 'Hi there',
+                'intro.text': 'Pick a game and have fun.',
+                'intro.btn': 'Choose game',
+                'games.title': 'Choose game',
+                'games.poker.title': 'Poker',
+                'games.poker.desc': 'Video poker — test your luck',
+                'games.21.title': '21',
+                'games.21.desc': 'Blackjack — get closer to 21',
+                'games.ttt.title': 'TicTacToe',
+                'games.ttt.desc': 'Classic 3×3 — X vs O',
+                'footer.rights': 'All rights reserved'
+            },
+            et: {
+                'nav.intro': 'Sissejuhatus',
+                'nav.choose': 'Vali',
+                'intro.title': 'Tere tulemast',
+                'intro.text': 'Vali mäng ja naudi.',
+                'intro.btn': 'Vali mäng',
+                'games.title': 'Vali mäng',
+                'games.poker.title': 'Poker',
+                'games.poker.desc': 'Videopoker — proovi õnne',
+                'games.21.title': '21',
+                'games.21.desc': 'Blackjack — jõua 21-le lähemale',
+                'games.ttt.title': 'TicTacToe',
+                'games.ttt.desc': 'Klassikaline 3×3 — X vs O',
+                'footer.rights': 'Kõik õigused kaitstud'
+            },
+            ru: {
+                'nav.intro': 'Интро',
+                'nav.choose': 'Выбор',
+                'intro.title': 'Привет',
+                'intro.text': 'Выбери игру и наслаждайся.',
+                'intro.btn': 'Выбрать игру',
+                'games.title': 'Выбери игру',
+                'games.poker.title': 'Покер',
+                'games.poker.desc': 'Видеопокер — испытай удачу',
+                'games.21.title': '21',
+                'games.21.desc': 'Блэкджек — набери ближе к 21',
+                'games.ttt.title': 'Крестики-нолики',
+                'games.ttt.desc': 'Классика 3×3 — X против O',
+                'footer.rights': 'Все права защищены'
+            }
+        };
+
+        const langBtns = document.querySelectorAll('.lang-switch button');
+        let lang = localStorage.getItem('lang') || 'en';
+
+        function applyLang(l) {
+            if (!translations[l]) l = 'en';
+            lang = l;
+            document.documentElement.lang = l;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[l][key]) el.textContent = translations[l][key];
+            });
+            langBtns.forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+            localStorage.setItem('lang', l);
+        }
+
+        langBtns.forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+        applyLang(lang);
     </script>
 </body>
 </html>
